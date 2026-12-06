@@ -1,0 +1,23 @@
+[project]
+name = "producesir"
+version = "0.7.0"
+description = "Make music in Ableton Live 12 Lite by saying what you want."
+requires-python = ">=3.11"
+dependencies = ["mcp[cli]>=2.3,<3", "numpy>=2", "soundfile>=0.12"]
+
+[project.scripts]
+producesir = "producesir_mcp.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests", "remote_script"]
+
+[tool.uv.build-backend]
+module-name = "producesir_mcp"

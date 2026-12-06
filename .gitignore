@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.scratch/
+.claude/temp/
+app/.build/
+app/build/
+docs/handoff/
+.DS_Store

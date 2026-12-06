@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif">
+<title>How produceSir works: you, the panel, Claude, the produceSir tools, Ableton Live</title>
+<rect width="1200" height="300" rx="24" fill="#FBF3E4"/>
+<rect x="40" y="100" width="200" height="100" rx="16" fill="#FFF6E5" stroke="#1B1B22" stroke-width="2"/><text x="140.0" y="146.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1B1B22">You</text><text x="140.0" y="174.0" text-anchor="middle" font-size="15" fill="#1B1B22" opacity="0.7">type what you want</text>
+<line x1="240" y1="150" x2="290" y2="150" stroke="#1B1B22" stroke-width="2.5"/><polygon points="300,150 288,143 288,157" fill="#1B1B22"/><text x="270.0" y="138" text-anchor="middle" font-size="14" fill="#1B1B22" opacity="0.7"></text>
+<rect x="300" y="100" width="240" height="100" rx="16" fill="#F2A33A" stroke="#1B1B22" stroke-width="2"/><text x="420.0" y="146.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1B1B22">produceSir panel</text><text x="420.0" y="174.0" text-anchor="middle" font-size="15" fill="#1B1B22" opacity="0.7">shows the plan, asks first</text>
+<line x1="540" y1="150" x2="610" y2="150" stroke="#1B1B22" stroke-width="2.5"/><polygon points="620,150 608,143 608,157" fill="#1B1B22"/><text x="580.0" y="138" text-anchor="middle" font-size="14" fill="#1B1B22" opacity="0.7">your Claude</text>
+<rect x="620" y="100" width="240" height="100" rx="16" fill="#FFF6E5" stroke="#1B1B22" stroke-width="2"/><text x="740.0" y="146.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1B1B22">produceSir tools</text><text x="740.0" y="174.0" text-anchor="middle" font-size="15" fill="#1B1B22" opacity="0.7">24 actions, plain rules</text>
+<line x1="860" y1="150" x2="930" y2="150" stroke="#1B1B22" stroke-width="2.5"/><polygon points="940,150 928,143 928,157" fill="#1B1B22"/><text x="900.0" y="138" text-anchor="middle" font-size="14" fill="#1B1B22" opacity="0.7">on your Mac</text>
+<rect x="940" y="100" width="220" height="100" rx="16" fill="#FFF6E5" stroke="#1B1B22" stroke-width="2"/><text x="1050.0" y="146.0" text-anchor="middle" font-size="22" font-weight="600" fill="#1B1B22">Ableton Live</text><text x="1050.0" y="174.0" text-anchor="middle" font-size="15" fill="#1B1B22" opacity="0.7">the song changes</text>
+<text x="600" y="258" text-anchor="middle" font-size="16" fill="#1B1B22" opacity="0.7">Everything except Claude's thinking runs on your Mac. Audio never leaves it.</text>
+</svg>
