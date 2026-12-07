@@ -103,8 +103,8 @@ A small script inside Ableton, a tool server with 24 actions, and a native menu-
 
 | | |
 | --- | --- |
-| **Ableton Live 12 Lite, 12.4.6** | Everything: beat, chords, mix, finishing chain, arranging, recording, listening to a take, undo. |
-| **Ableton Live 12 Lite, 12.4.16** | Connects and reads the song. Full run not repeated on this version yet. |
+| **Ableton Live 12 Lite, 12.4.16** | Beat, chords, sound changes, thinning a part, tightening timing, fades, the mix moves, the finishing chain, arranging on the timeline, copying and removing sections, ask-first checks, and undo and redo of a whole request. |
+| **Ableton Live 12 Lite, 12.4.6** | All of the above, plus level readings, recording, and listening to a take. Those three were not repeated on 12.4.16. |
 | **macOS** | 26 (Apple silicon). |
 
 Built for Live Lite and its limits. It has not been tried on Intro, Standard or Suite.
@@ -116,6 +116,7 @@ Built for Live Lite and its limits. It has not been tried on Intro, Standard or 
 - **Export for you.** It gets the song ready, then tells you: `Cmd+Shift+R`, Export.
 - **Chords from audio.** It turns a hummed or played line into notes, one note at a time.
 - **Undo everything.** Solo, arm, metronome, loop and key sit outside Ableton's undo. It tells you when one was left as it was.
+- **Override a fade.** Once a track has a fade on the timeline, Ableton lets the fade run that track's volume. A volume change there is temporary and undo will not bring it back.
 
 ## Privacy
 

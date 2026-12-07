@@ -126,27 +126,18 @@ final class Session: ObservableObject {
     var needsConnect: Bool { !scriptInstalled || sign == .signedOut || needsRestart || !everConnected }
 
     func checkAbleton() {
-        let running = !NSRunningApplication.runningApplications(withBundleIdentifier: "com.ableton.live").isEmpty
+        let live = NSRunningApplication.runningApplications(withBundleIdentifier: "com.ableton.live").first
+        let running = live != nil, launched = live?.launchDate
         DispatchQueue.global().async {
             let fm = FileManager.default
             let names = (Self.bundled.flatMap { try? fm.contentsOfDirectory(atPath: $0) } ?? []).filter { $0.hasSuffix(".py") }
             let same = !names.isEmpty && names.allSatisfy { fm.contentsEqual(atPath: "\(Self.bundled!)/\($0)", andPath: "\(Self.installed)/\($0)") }
             let changed = names.compactMap { (try? fm.attributesOfItem(atPath: "\(Self.installed)/\($0)"))?[.modificationDate] as? Date }.max()
-            // Ableton writes this file each time it starts the script.
+            // Ableton writes this file each time it starts the script, and removes it when the script is switched off.
+            // The panel must not test the port by connecting: the script serves one connection at a time, so a test
+            // connection cuts off a request that is in progress.
             let started = (try? fm.attributesOfItem(atPath: Self.connection))?[.modificationDate] as? Date
-            let json = (try? JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: Self.connection)))) as? [String: Any]
-            var open = false
-            if running, let port = json?["port"] as? Int {
-                var addr = sockaddr_in()
-                addr.sin_family = sa_family_t(AF_INET)
-                addr.sin_port = in_port_t(port).bigEndian
-                addr.sin_addr.s_addr = inet_addr("127.0.0.1")
-                let fd = socket(AF_INET, SOCK_STREAM, 0)
-                open = withUnsafePointer(to: &addr) {
-                    $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) == 0 }
-                }
-                close(fd)
-            }
+            let open = running && started != nil && started! >= (launched ?? .distantPast)
             let light: Light = !running ? .red : open ? .green : .amber
             let stale = open && (changed ?? .distantPast) > (started ?? .distantFuture)
             DispatchQueue.main.async {
