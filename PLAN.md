@@ -13,6 +13,8 @@ You want to make, record, mix and finish music in Ableton Live 12 Lite by talkin
 
 Checked on your Mac (6 Dec 2026): Live 12 Lite **12.4.6**, empty project folder, no `Remote Scripts` folder in your User Library yet, Command Line Tools only (no full Xcode), macOS 26.7, `uv` and Swift 6.3 present. Producer Pal is installed in Claude Desktop but needs Max for Live, so it can't run on Lite.
 
+**Dropped (7 Dec 2026):** hold-to-talk. Giving the app the microphone while Ableton is using it for recording made things harder, not easier. produceSir is typed.
+
 **Honest limits (stated, not faked)**
 - **8 tracks, 16 sections.** Every plan must fit.
 - **No EQ Eight** in Lite (Channel EQ and EQ Three instead). Correction after checking your library: Lite does ship electric-piano sounds (E-Piano Rhodish, Roads, Wurli), so "Rhodes" works.
@@ -83,7 +85,6 @@ Nothing below is rebuilt from scratch. All MIT unless noted; a `THIRD_PARTY_NOTI
 | **wstierhout/ableton-live-mcp** @ `v2.0.1` | Individual functions ported into `ops.py`: level meters, input choice, monitoring, arm, fixed-length recording, capture MIDI, quantize, redo, main-output and effect-channel controls | Has every piece the base lacks, but the whole project is too heavy to adopt (4,300-line file, bundled FFmpeg, C extension). |
 | **adamjmurray/producer-pal** @ `v2.6.1` | Multi-step undo/redo logic (`undo.py`), the automation fix (`re_enable_automation`), and its notes on how undo behaves on Live **12.4.6** | Its device needs Max for Live, but these parts are plain Python and were probed on your exact version. |
 | **glincker/ableton-skills** | Mixing and pre-master rules as seed text for the recipes | Open-licensed mix knowledge; devices swapped for the ones Lite has. |
-| **finnvoor/yap** (CC0, public domain) | Microphone capture + on-device speech-to-text Swift code | Uses Apple's current speech engine on macOS 26, no obligations. |
 | ahujasid/ableton-mcp (the popular one) | Ideas only: its ask-before-delete safety categories | **Not used as a base:** it sends usage data to a cloud service by default and is woven through with it. |
 | AbletonOSC, ableton-js, uisato fork, bschoepke | Not used | OSC or Node stacks, missing undo, or allows running arbitrary code inside Live. |
 
@@ -205,7 +206,6 @@ Plus one panel-only tool, `ask_choice(question, options)`, which draws the tappa
 | Mac panel | SwiftUI + `NSPanel`, built with `swift build` | Native, tiny, floats over Live; builds with the tools you have. |
 | Claude in the panel | The user's own Claude Code, run in the background (`claude -p`, stream-json), model `sonnet` | Uses the Claude sign-in they already have: no key to paste, no separate bill. |
 | API key (optional fallback) | macOS Keychain, passed to Claude Code at runtime | Never in code or files. Only for people who prefer a key to signing in. |
-| Speech | Apple SpeechAnalyzer, on-device (code from yap) | Built in on macOS 26; nothing leaves the Mac. |
 
 Third-party packages: **three** (`mcp`, `numpy`, `soundfile`). No Electron, database or backend. Any further dependency needs your OK.
 
@@ -228,14 +228,14 @@ Third-party packages: **three** (`mcp`, `numpy`, `soundfile`). No Electron, data
 │  [ Yes ]  [ It's half that ]  [ Double ]       │
 │                                                │
 ├────────────────────────────────────────────────┤
-│ [🎤 hold]  Type or hold to talk…        [Send] │
+│ Ask for anything in Ableton…            [Send] │
 │ [↶ Undo]                         Explain ( ○ ) │
 └────────────────────────────────────────────────┘
 ```
 
 **As built (revision 4):** produceSir lives in the menu bar. Clicking Sir there opens and closes the panel; it hides by itself when you switch to an app other than Ableton. The start screen is Sir, "What are we doing?" and six buttons (Create, Record, Mix, Finish, Arrange, Listen); the bottom row is Undo, the connection light, and a "Teach me" switch (the Explain toggle, renamed). The drawing above is the original sketch.
 
-One window, about 380 × 520, always above Live including full screen. Status light: green connected, amber Ableton open but produceSir not switched on, red Ableton not running; tapping it says what to do. Hold the mic to talk, release to send. Undo is one tap for the whole last request. If you are not signed in to Claude, the panel opens on a Sign in button (with "Use an API key instead" underneath).
+One window, about 380 × 520, always above Live including full screen. Status light: green connected, amber Ableton open but produceSir not switched on, red Ableton not running; tapping it says what to do. Undo is one tap for the whole last request. If you are not signed in to Claude, the panel opens on a Sign in button (with "Use an API key instead" underneath).
 
 **First run is one screen with one button: Connect.**
 
@@ -280,7 +280,6 @@ Connect copies the Remote Script into Ableton's folder (the app asks permission 
 | Tempo detection picks half or double, or struggles on soft singing | Guess nearest the current tempo; Half / Double buttons; always asks before changing the tempo. Changing tempo would stretch the take, so stretching is switched off on it first. |
 | Count-in and input device can't be set by script; your last session had input "No Device" | Setup steps plus a plain-language check before any recording. |
 | Built-in mic + speakers feed back; Bluetooth speakers add delay | Monitoring off unless headphones; README recommends wired headphones. |
-| Mic and speech permission need an app bundle that is ad-hoc signed (no Apple account) | I ask before signing. Typing always works; macOS Dictation is the fallback. |
 | "No jargon" relies on Claude following instructions | Tool results and errors are already plain; the README test scripts check for it. |
 | Scope grew well past "lightweight" | Held to 24 tools and 3 packages; most new ability is instruction text and ported functions, not new machinery. |
 
@@ -297,14 +296,14 @@ produceSir/
   mcp_server/{server,live_client,listen}.py  pyproject.toml   # forked, trimmed; listen.py new
   tests/{fake_live,test_bridge,test_ops,test_listen}.py       # forked harness + one new
   app/Package.swift  app/Info.plist  app/build.sh
-  app/Sources/producesir/{App,Claude,Server,Speech}.swift
+  app/Sources/producesir/{App,Claude}.swift
 ```
 
 | # | Milestone | Done when |
 |---|---|---|
 | 1 | Fork the base, rename, strip extras; Remote Script running in your Live with `ping` + `get_set_state` | A one-line terminal command returns your set's tempo and tracks. Also probes on your Live: undo grouping, quantize, meters and their scale, automation, timeline copy, available keys/bass/drum presets. Needs your OK to copy into the User Library. |
 | 2 | MCP server with all 24 tools, in three passes: (a) making and recording, (b) mixing, mastering, arranging, (c) listening to takes | From Claude Desktop: use case 1 on an empty set, then 9 and 10 on that beat, then 11 on a short test recording you approve. |
-| 3 | SwiftUI panel | Preview, Approve, Undo, Explain, push-to-talk, choice buttons and status light work against the same server. |
+| 3 | SwiftUI panel | Preview, Approve, Undo, Explain, choice buttons and status light work against the same server. |
 | 4 | Install: the panel's Connect screen, plus `install.sh` doing the same from a terminal (also adds produceSir to Claude Desktop, after asking) | A fresh user gets to a green light with one button and one step in Ableton. |
 | 5 | Mascot and app icon (vector), then `README.md` | Setup under 10 minutes; visuals in place; troubleshooting; the eleven use cases as test scripts. |
 | 6 | Open-source release prep — **nothing is published until you say so** | Section 11 checklist passes; you review, then you publish (or tell me to). |

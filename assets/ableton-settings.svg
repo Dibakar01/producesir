@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif">
+<title>In Ableton's Settings, choose Tempo and MIDI, then pick producesir under Control Surface</title>
+<rect x="1" y="1" width="558" height="248" rx="14" fill="#F4F1EA" stroke="#1B1B22" stroke-opacity="0.25" stroke-width="2"/>
+<circle cx="20" cy="20" r="5" fill="#1B1B22" opacity="0.25"/><circle cx="36" cy="20" r="5" fill="#1B1B22" opacity="0.25"/><circle cx="52" cy="20" r="5" fill="#1B1B22" opacity="0.25"/>
+<text x="280" y="25" text-anchor="middle" font-size="13" fill="#1B1B22" opacity="0.6">Settings</text>
+<line x1="1" y1="38" x2="559" y2="38" stroke="#1B1B22" stroke-opacity="0.15"/>
+<line x1="170" y1="38" x2="170" y2="249" stroke="#1B1B22" stroke-opacity="0.15"/>
+<rect x="22" y="58" width="92" height="9" rx="4.5" fill="#1B1B22" opacity="0.18"/><rect x="22" y="84" width="104" height="9" rx="4.5" fill="#1B1B22" opacity="0.18"/><rect x="22" y="110" width="46" height="9" rx="4.5" fill="#1B1B22" opacity="0.18"/><rect x="22" y="162" width="84" height="9" rx="4.5" fill="#1B1B22" opacity="0.18"/><rect x="22" y="188" width="58" height="9" rx="4.5" fill="#1B1B22" opacity="0.18"/><rect x="22" y="214" width="70" height="9" rx="4.5" fill="#1B1B22" opacity="0.18"/>
+<rect x="12" y="126" width="148" height="26" rx="7" fill="#F2A33A"/>
+<text x="22" y="144" font-size="14" font-weight="600" fill="#1B1B22">Tempo &amp; MIDI</text>
+<circle cx="150" cy="118" r="11" fill="#1B1B22"/><text x="150" y="123" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF6E5">1</text>
+<text x="192" y="74" font-size="13" font-weight="600" fill="#1B1B22">Control Surface</text>
+<text x="352" y="74" font-size="13" fill="#1B1B22" opacity="0.6">Input</text>
+<text x="456" y="74" font-size="13" fill="#1B1B22" opacity="0.6">Output</text>
+<rect x="190" y="86" width="146" height="30" rx="7" fill="#FFFFFF" stroke="#F2A33A" stroke-width="3"/>
+<text x="202" y="106" font-size="14" font-weight="600" fill="#1B1B22">producesir</text>
+<path d="M316 98 l5 6 l5 -6" fill="none" stroke="#1B1B22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="336" cy="82" r="11" fill="#1B1B22"/><text x="336" y="87" text-anchor="middle" font-size="13" font-weight="700" fill="#FFF6E5">2</text>
+<rect x="350" y="86" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><text x="362" y="106" font-size="13" fill="#1B1B22" opacity="0.5">None</text>
+<rect x="454" y="86" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><text x="466" y="106" font-size="13" fill="#1B1B22" opacity="0.5">None</text>
+<rect x="190" y="126" width="146" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><text x="202" y="146" font-size="13" fill="#1B1B22" opacity="0.5">None</text><rect x="350" y="126" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><rect x="454" y="126" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><rect x="190" y="164" width="146" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><text x="202" y="184" font-size="13" fill="#1B1B22" opacity="0.5">None</text><rect x="350" y="164" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><rect x="454" y="164" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><rect x="190" y="202" width="146" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><text x="202" y="222" font-size="13" fill="#1B1B22" opacity="0.5">None</text><rect x="350" y="202" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/><rect x="454" y="202" width="92" height="30" rx="7" fill="#FFFFFF" stroke="#1B1B22" stroke-opacity="0.2"/>
+</svg>

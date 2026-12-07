@@ -30,12 +30,13 @@ enum Snapshots {
 
     static func write(to folder: String) {
         drawing = true
-        func shot(_ name: String, dark: Bool = false, wait: TimeInterval = 0.5, _ set: (Session) -> Void = { _ in }) {
+        @discardableResult
+        func shot(_ name: String?, dark: Bool = false, wait: TimeInterval = 0.5, _ set: (Session) -> Void = { _ in }) -> NSBitmapImageRep? {
             let session = Session()
             session.sign = .ready; session.light = .green; session.scriptInstalled = true; session.everConnected = true
             set(session)
             let view = NSHostingView(rootView: PanelView().environmentObject(session)
-                .background(dark ? Color(white: 0.2) : Color(white: 0.9)).clipShape(RoundedRectangle(cornerRadius: 14)))
+                .background(dark ? Color(white: 0.2) : Color(white: 0.9)).clipShape(RoundedRectangle(cornerRadius: name == nil ? 0 : 14)))
             view.sizingOptions = []
             let window = NSWindow(contentRect: NSRect(x: -4000, y: -4000, width: 380, height: 520), styleMask: [.borderless], backing: .buffered, defer: false)
             window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -44,10 +45,11 @@ enum Snapshots {
             window.contentView = view
             window.orderBack(nil)
             RunLoop.main.run(until: Date().addingTimeInterval(wait))
-            guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            defer { window.orderOut(nil) }
+            guard let image = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
             view.cacheDisplay(in: view.bounds, to: image)
-            try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))
-            window.orderOut(nil)
+            if let name { try? image.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(folder)/\(name).png")) }
+            return image
         }
         let asked = { (s: Session) in
             s.entries = [Entry(kind: .user, text: "Make a 90 BPM lo-fi beat with drums, bass and soft keys"),
@@ -65,6 +67,27 @@ enum Snapshots {
                          Entry(kind: .claude, text: "That's about 96, in G major. Set the song to match?")]
             s.choices = ["Yes", "It's half that", "It's double that"]
         }
+        shot("switch-on-light", wait: 2.6) { $0.everConnected = false; $0.connecting = true; $0.light = .amber }
+
+        // The demo: one request from start to finish, as an animated GIF (frames have square corners; GIF has no soft edges).
+        let said = Entry(kind: .user, text: "Make a 90 BPM lo-fi beat with drums, bass and soft keys")
+        let plan = Entry(kind: .claude, text: "I'll set the speed to 90, add drums, a bass and soft keys, and write four sections: Intro, Verse, Chorus and Outro. The Intro will start playing.")
+        let done = Entry(kind: .claude, text: "Done. Your beat is playing: drums, bass and soft keys at 90, in four sections. Say \"go back\" if you want it undone.")
+        let frames: [(NSBitmapImageRep?, Double)] = [
+            (shot(nil), 1.6),
+            (shot(nil) { $0.entries = [said]; $0.busy = true }, 1.2),
+            (shot(nil) { $0.entries = [said, plan]; $0.approval = Approval(requestID: "1", tool: "set_song", input: [:], summary: "Go ahead with this?") }, 3.0),
+            (shot(nil) { $0.entries = [said, plan]; $0.busy = true }, 1.4),
+            (shot(nil) { $0.entries = [said, plan, done] }, 3.5),
+        ]
+        let url = URL(fileURLWithPath: "\(folder)/../demo.gif") as CFURL
+        guard let gif = CGImageDestinationCreateWithURL(url, "com.compuserve.gif" as CFString, frames.count, nil) else { return }
+        CGImageDestinationSetProperties(gif, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFLoopCount: 0]] as CFDictionary)
+        for (frame, seconds) in frames {
+            guard let image = frame?.cgImage else { continue }
+            CGImageDestinationAddImage(gif, image, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: seconds]] as CFDictionary)
+        }
+        CGImageDestinationFinalize(gif)
     }
 }
 
@@ -269,6 +292,7 @@ struct Connect: View {
             : "In Ableton press Cmd+comma, choose Tempo & MIDI, and pick producesir under Control Surface."),
     ] }
     private var reached: Int { steps.prefix { $0.done }.count }
+    private static let settingsPicture = Bundle.main.url(forResource: "ableton-settings", withExtension: "svg").flatMap { NSImage(contentsOf: $0) }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -297,6 +321,10 @@ struct Connect: View {
                                 .foregroundStyle(active ? .primary : .secondary)
                             if active {
                                 Text(step.help).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                                if i == 3, !session.needsRestart, session.light == .amber, let picture = Self.settingsPicture {
+                                    Image(nsImage: picture).resizable().aspectRatio(contentMode: .fit).frame(maxWidth: 250)
+                                        .accessibilityLabel("Ableton's Settings: Tempo and MIDI on the left, producesir chosen under Control Surface")
+                                }
                                 if i == 1 { Button("Use an API key instead") { session.keyEntry = true }.buttonStyle(.link).font(.caption) }
                             }
                         }

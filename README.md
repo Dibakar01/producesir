@@ -10,11 +10,7 @@ You have a song in your head. Ableton has four hundred buttons.
 
 produceSir sits between the two. Say what you want in plain words. It tells you what it will do, waits for your yes, and does it inside Ableton Live.
 
-<p align="center">
-  <img src="assets/screenshots/start-light.png" alt="The produceSir panel: Sir the metronome, the question What are we doing, and six buttons" width="260">
-  <img src="assets/screenshots/approve-light.png" alt="produceSir describing a beat it is about to build, with Cancel and Approve buttons" width="260">
-  <img src="assets/screenshots/choices-light.png" alt="produceSir reporting the tempo and key of a recording, with three answer buttons" width="260">
-</p>
+<p align="center"><img src="assets/demo.gif" alt="A request from start to finish: ask for a lo-fi beat, read the plan, approve, done" width="300"></p>
 
 ## Install
 
@@ -47,6 +43,8 @@ Sir appears in your menu bar. Click him and press **Connect**. That's it.
 
 One step by hand, once. In Ableton press `Cmd+,`, choose **Tempo & MIDI**, and pick **producesir** under **Control Surface**. The panel shows this when it is needed.
 
+<p align="center"><img src="assets/ableton-settings.svg" alt="Ableton's Settings: Tempo and MIDI on the left, producesir chosen under Control Surface" width="460"></p>
+
 </details>
 
 <details>
@@ -69,6 +67,12 @@ One step by hand, once. In Ableton press `Cmd+,`, choose **Tempo & MIDI**, and p
 | "Go back, I liked it before." | Undoes the whole last request. |
 
 No Ableton words needed. The six buttons are shortcuts. The text box takes anything.
+
+<p align="center">
+  <img src="assets/screenshots/start-light.png" alt="The produceSir panel: Sir the metronome, the question What are we doing, and six buttons" width="260">
+  <img src="assets/screenshots/approve-light.png" alt="produceSir describing a beat it is about to build, with Cancel and Approve buttons" width="260">
+  <img src="assets/screenshots/choices-light.png" alt="produceSir reporting the tempo and key of a recording, with three answer buttons" width="260">
+</p>
 
 ## How it behaves
 

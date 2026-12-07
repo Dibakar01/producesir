@@ -13,7 +13,5 @@
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>LSUIElement</key><true/>
-	<key>NSMicrophoneUsageDescription</key><string>produceSir listens while you hold the microphone button, so you can say what you want instead of typing.</string>
-	<key>NSSpeechRecognitionUsageDescription</key><string>produceSir turns what you say into text on this Mac. Nothing you say leaves it.</string>
 </dict>
 </plist>
