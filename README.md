@@ -84,6 +84,8 @@ No Ableton words needed. The six buttons are shortcuts. The text box takes anyth
 - **It asks every time** before deleting, replacing a part, or recording.
 - **One question, a few buttons.** Never a form.
 - **Undo takes back the whole request,** not one step of it.
+- **Talk or type.** Tap the mic, say it, and it sends when you stop. Approve is still a click.
+- **Stop any time.** While it works, the send arrow is a stop button.
 - **Teach me** adds one line after each change in Ableton's real terms. Turn it on when you want to learn the software as you go.
 
 </td>
@@ -120,7 +122,7 @@ Built for Live Lite and its limits. It has not been tried on Intro, Standard or 
 
 ## Privacy
 
-Your requests go to Claude through your own account. Your audio never leaves your Mac. produceSir has no server and collects nothing. The Connect button writes only to Ableton's own folders, and keeps a backup of the one settings file it touches.
+Your requests go to Claude through your own account. Your audio never leaves your Mac. When you tap the mic, your speech is turned into text on the Mac itself, and the microphone is on only until you finish the sentence. produceSir has no server and collects nothing. The Connect button writes only to Ableton's own folders, and keeps a backup of the one settings file it touches.
 
 ## Troubleshooting
 
@@ -129,6 +131,8 @@ Your requests go to Claude through your own account. Your audio never leaves you
 | "Ableton closed" | Open Ableton. It connects by itself. |
 | "Not switched on" | In Ableton: `Cmd+,`, Tempo & MIDI, Control Surface, pick producesir. |
 | Connect asks you to quit Ableton | Save, `Cmd+Q`, open it again. |
+| The mic does nothing | macOS asks twice the first time: Microphone and Speech Recognition. Allow both. If you said no, switch produceSir on under System Settings, Privacy & Security. |
+| It mishears you | Stop playback or wear headphones. It hears the speakers too. |
 | The panel is gone | Click Sir in the menu bar. It steps aside when you are in another app. |
 | Something went wrong mid-request | Press Undo, then ask again in other words. |
 

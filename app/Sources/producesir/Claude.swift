@@ -50,6 +50,9 @@ final class Session: ObservableObject {
     @Published var connecting = false  // the Connect screen is working through its steps
     @Published var connectProblem: String?
     @Published var keyEntry = false  // the user chose "Use an API key instead"
+    let voice = Voice()
+
+    init() { voice.onDone = { [weak self] in self?.send($0) } }
 
     private var process: Process?
     private var input: FileHandle?
@@ -228,6 +231,7 @@ final class Session: ObservableObject {
     func send(_ text: String) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !busy, start() else { return }
+        voice.stop(send: false)  // the microphone is never open while a request runs, so a voice command can't land in a take
         say(.user, text)
         choices = []
         approvedThisRequest = false
@@ -237,6 +241,22 @@ final class Session: ObservableObject {
     }
 
     func undo() { send("Undo") }
+
+    /// Stop the request that is running. Claude is interrupted mid-way; the conversation carries on afterwards.
+    /// What Ableton already changed stays changed, so the note points at Undo.
+    func stop() {
+        guard busy else { return }
+        stopping = true
+        if approval != nil { answer(allow: false) }
+        write(["type": "control_request", "request_id": UUID().uuidString, "request": ["subtype": "interrupt"]])
+        say(.note, "Stopped. If something already changed, press Undo to take it back.")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in  // Claude did not answer the interrupt: end it
+            guard let self, self.stopping, self.busy else { return }
+            self.process?.terminate()
+            self.stopping = false
+        }
+    }
+    private var stopping = false
 
     /// The user pressed Approve or Cancel. Approving covers the rest of this request, except the always-ask tools.
     func decide(allow: Bool) {
@@ -282,6 +302,7 @@ final class Session: ObservableObject {
             else if !open { open = true }  // a real question brings the panel back (shown over Ableton, never over other apps)
         case "result":
             busy = false
+            if stopping { stopping = false; return }  // an interrupted request reports itself as an error; it is not one
             if m["is_error"] as? Bool == true {
                 let text = m["result"] as? String ?? ""
                 if text.lowercased().contains("authenticate") { sign = .signedOut }
@@ -298,7 +319,7 @@ final class Session: ObservableObject {
             lines.removeLast()
         }
         let text = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !text.isEmpty { say(.claude, text) }
+        if !text.isEmpty { say(.claude, text); voice.speak(text) }
     }
 
     /// The line on the Approve card. Claude's own sentence above it says what will happen; this names the risk.

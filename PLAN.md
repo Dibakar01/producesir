@@ -13,7 +13,7 @@ You want to make, record, mix and finish music in Ableton Live 12 Lite by talkin
 
 Checked on your Mac (6 Dec 2026): Live 12 Lite **12.4.6**, empty project folder, no `Remote Scripts` folder in your User Library yet, Command Line Tools only (no full Xcode), macOS 26.7, `uv` and Swift 6.3 present. Producer Pal is installed in Claude Desktop but needs Max for Live, so it can't run on Lite.
 
-**Dropped (7 Dec 2026):** hold-to-talk. Giving the app the microphone while Ableton is using it for recording made things harder, not easier. produceSir is typed.
+**Voice mode (26 Dec 2026):** tap the mic, speak, it sends when you stop. It replaces the hold-to-talk idea dropped on 7 Dec. Speech becomes text on the Mac (Apple's recogniser, on-device only). produceSir always listens on the Mac's built-in microphone, so Ableton can record from another one (an iPhone, an interface) at the same time. The microphone is never open while a request runs. Approve stays a click. Replies can be read aloud (speaker button, off by default). The app is signed locally, with no Apple account, so macOS can ask for the microphone.
 
 **Honest limits (stated, not faked)**
 - **8 tracks, 16 sections.** Every plan must fit.

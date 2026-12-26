@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds app/build/produceSir.app. No signing identity or Apple account is used.
+# Builds app/build/produceSir.app. Signed locally ("ad hoc") so macOS can ask for the microphone; no Apple account is used.
 set -e
 cd "$(dirname "$0")"
 swift build -c release
@@ -19,4 +19,6 @@ done
 iconutil -c icns build/icon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 # Where the server lives, until the installer bundles it (Milestone 4).
 /usr/libexec/PlistBuddy -c "Add :ProduceSirRoot string $(cd .. && pwd)" "$APP/Contents/Info.plist"
+# A local signature that covers the whole bundle. Without it macOS will not show the microphone prompt.
+codesign --force --sign - --identifier com.producesir.app "$APP"
 echo "Built $APP"

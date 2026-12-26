@@ -2,6 +2,7 @@
 
 import AppKit
 import Combine
+import Speech
 import SwiftUI
 
 @main
@@ -12,6 +13,11 @@ enum Main {
             exit(AbletonSettings.switchOn(file: CommandLine.arguments[2]) ? 0 : 1)
         }
         let app = NSApplication.shared
+        if CommandLine.arguments.count == 2, CommandLine.arguments[1] == "--voice-check" {  // self-check: asks for no permission
+            print("built-in microphone:", builtInMicrophone().map(String.init) ?? "none",
+                  "| on-device speech:", SFSpeechRecognizer()?.supportsOnDeviceRecognition ?? false, "| language:", SFSpeechRecognizer()?.locale.identifier ?? "?")
+            exit(0)
+        }
         if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--snapshots" {
             Snapshots.write(to: CommandLine.arguments[2])
             exit(0)
@@ -442,14 +448,21 @@ struct Conversation: View {
         VStack(spacing: 8) {
             if !session.entries.isEmpty { ActionStrip() }
             HStack(spacing: 8) {
-                TextField("Ask for anything in Ableton…", text: $draft, axis: .vertical)
+                TextField(session.voice.listening ? "Listening…" : "Ask for anything in Ableton…", text: $draft, axis: .vertical)
                     .textFieldStyle(.plain).lineLimit(1...4).focused($typing).onSubmit(sendDraft)
-                Button(action: sendDraft) { Image(systemName: "arrow.up.circle.fill").font(.title2) }
-                    .buttonStyle(.plain).foregroundStyle(canSend ? amber : .secondary)
-                    .disabled(!canSend).accessibilityLabel("Send")
+                VoiceButtons(voice: session.voice, draft: $draft)
+                if session.busy {  // while a request runs, the send button is the stop button
+                    Button { session.stop() } label: { Image(systemName: "stop.circle.fill").font(.title2) }
+                        .buttonStyle(.plain).foregroundStyle(amber).help("Stop this request").accessibilityLabel("Stop")
+                } else {
+                    Button(action: sendDraft) { Image(systemName: "arrow.up.circle.fill").font(.title2) }
+                        .buttonStyle(.plain).foregroundStyle(canSend ? amber : .secondary)
+                        .disabled(!canSend).accessibilityLabel("Send")
+                }
             }
             .padding(10)
             .background(RoundedRectangle(cornerRadius: 12).fill(.background.opacity(0.55)))
+            VoiceProblem(voice: session.voice)
             HStack {
                 Button { session.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
                     .buttonStyle(.plain).font(.callout).disabled(session.busy)
@@ -469,6 +482,50 @@ struct Conversation: View {
         guard canSend else { return }
         session.send(draft)
         draft = ""
+    }
+}
+
+/// The speaker (read replies aloud) and the mic (tap, speak, it sends when you stop).
+struct VoiceButtons: View {
+    @EnvironmentObject var session: Session
+    @ObservedObject var voice: Voice
+    @Binding var draft: String
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @State private var pulse = false
+
+    var body: some View {
+        Button { voice.speakReplies.toggle() } label: {
+            Image(systemName: voice.speakReplies ? "speaker.wave.2.fill" : "speaker.slash").font(.body).frame(width: 22)
+        }
+        .buttonStyle(.plain).foregroundStyle(voice.speakReplies ? AnyShapeStyle(amber) : AnyShapeStyle(.secondary))
+        .help(voice.speakReplies ? "Replies are read aloud. Click to stop that." : "Read replies aloud")
+        .accessibilityLabel("Read replies aloud").accessibilityValue(voice.speakReplies ? "on" : "off")
+
+        Button { voice.toggle() } label: {
+            Image(systemName: voice.listening ? "mic.fill" : "mic").font(.title3).frame(width: 24)
+                .foregroundStyle(voice.listening ? AnyShapeStyle(amber) : AnyShapeStyle(.secondary))
+                .scaleEffect(voice.listening && pulse ? 1.18 : 1)
+        }
+        .buttonStyle(.plain).disabled(session.busy)
+        .help(voice.listening ? "Listening. It sends when you stop talking, or press the arrow to send now. Click the mic to cancel." : "Talk instead of typing")
+        .accessibilityLabel(voice.listening ? "Stop listening" : "Talk")
+        .onChange(of: voice.heard) { _, words in if voice.listening { draft = words } }
+        .onChange(of: voice.listening) { _, on in
+            if !on { draft = "" }  // the sentence was sent (or cancelled); the box is free again
+            pulse = false
+            if on && !reduceMotion { withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true } }
+        }
+    }
+}
+
+/// What to do when the microphone or speech can't be used, in plain words.
+struct VoiceProblem: View {
+    @ObservedObject var voice: Voice
+    var body: some View {
+        if let problem = voice.problem {
+            Text(problem).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+        }
     }
 }
 
