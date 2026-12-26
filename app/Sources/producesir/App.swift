@@ -2,6 +2,7 @@
 
 import AppKit
 import Combine
+import AVFoundation
 import Speech
 import SwiftUI
 
@@ -16,6 +17,10 @@ enum Main {
         if CommandLine.arguments.count == 2, CommandLine.arguments[1] == "--voice-check" {  // self-check: asks for no permission
             print("built-in microphone:", builtInMicrophone().map(String.init) ?? "none",
                   "| on-device speech:", SFSpeechRecognizer()?.supportsOnDeviceRecognition ?? false, "| language:", SFSpeechRecognizer()?.locale.identifier ?? "?")
+            exit(0)
+        }
+        if CommandLine.arguments.count == 4, CommandLine.arguments[1] == "--voice-test" {  // transcribe a sound file, write what was heard
+            VoiceTest.run(audio: CommandLine.arguments[2], out: CommandLine.arguments[3])
             exit(0)
         }
         if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--snapshots" {
@@ -94,6 +99,36 @@ enum Snapshots {
             CGImageDestinationAddImage(gif, image, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: seconds]] as CFDictionary)
         }
         CGImageDestinationFinalize(gif)
+    }
+}
+
+/// Self-check for speech: runs the on-device recogniser over a recording and writes what each setup heard.
+enum VoiceTest {
+    static func run(audio: String, out: String) {
+        var lines = ["speech permission: \(SFSpeechRecognizer.authorizationStatus().rawValue) (3 = allowed)"]
+        let engine = AVAudioEngine(), before = engine.inputNode.outputFormat(forBus: 0)
+        lines.append("system input format: \(before.sampleRate) Hz, \(before.channelCount) ch")
+        if var mic = builtInMicrophone(), let unit = engine.inputNode.audioUnit {
+            let status = AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &mic, UInt32(MemoryLayout<AudioDeviceID>.size))
+            let after = engine.inputNode.outputFormat(forBus: 0)
+            lines.append("after pinning to built-in mic (status \(status)): \(after.sampleRate) Hz, \(after.channelCount) ch")
+        }
+        for (locale, hints) in [("en-IN", true), ("en-IN", false), ("en-US", true), ("en-GB", true)] {
+            guard let r = SFSpeechRecognizer(locale: Locale(identifier: locale)), r.supportsOnDeviceRecognition else { lines.append("\(locale): no on-device model"); continue }
+            let request = SFSpeechURLRecognitionRequest(url: URL(fileURLWithPath: audio))
+            request.requiresOnDeviceRecognition = true
+            request.shouldReportPartialResults = false
+            if hints { request.contextualStrings = voiceWords }
+            var done = false
+            r.recognitionTask(with: request) { result, error in
+                if let result, result.isFinal { lines.append("\(locale) hints=\(hints): \(result.bestTranscription.formattedString)"); done = true }
+                else if let error { lines.append("\(locale) hints=\(hints): ERROR \(error.localizedDescription)"); done = true }
+            }
+            let limit = Date().addingTimeInterval(40)
+            while !done && Date() < limit { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+            if !done { lines.append("\(locale) hints=\(hints): timed out") }
+        }
+        try? lines.joined(separator: "\n").write(toFile: out, atomically: true, encoding: .utf8)
     }
 }
 
@@ -569,10 +604,16 @@ struct Choices: View {
     @EnvironmentObject var session: Session
 
     var body: some View {
-        HStack(spacing: 8) {
-            ForEach(session.choices, id: \.self) { choice in
-                Button(choice) { session.send(choice) }.buttonStyle(.bordered).controlSize(.regular)
-            }
+        // Side by side when they fit; one under another when they don't, so a choice is never cut off.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { buttons }
+            VStack(alignment: .leading, spacing: 6) { buttons }
+        }
+    }
+
+    private var buttons: some View {
+        ForEach(session.choices, id: \.self) { choice in
+            Button(choice) { session.send(choice) }.buttonStyle(.bordered).controlSize(.regular).fixedSize()
         }
     }
 }

@@ -52,7 +52,7 @@ final class Session: ObservableObject {
     @Published var keyEntry = false  // the user chose "Use an API key instead"
     let voice = Voice()
 
-    init() { voice.onDone = { [weak self] in self?.send($0) } }
+    init() { voice.onDone = { [weak self] in self?.send($0, spoken: true) } }
 
     private var process: Process?
     private var input: FileHandle?
@@ -228,7 +228,7 @@ final class Session: ObservableObject {
         input?.write(data + Data("\n".utf8))
     }
 
-    func send(_ text: String) {
+    func send(_ text: String, spoken: Bool = false) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !busy, start() else { return }
         voice.stop(send: false)  // the microphone is never open while a request runs, so a voice command can't land in a take
@@ -237,7 +237,8 @@ final class Session: ObservableObject {
         approvedThisRequest = false
         busy = true
         let note = explain ? "\n\n(Explain mode is ON: after each change add one last line starting \"What Ableton did:\" in real Ableton terms.)" : ""
-        write(["type": "user", "message": ["role": "user", "content": text + note]])
+        let heard = spoken ? "\n\n(This request was spoken and turned into text by speech recognition, so a word may be misheard, often a musical or Ableton word replaced by something that sounds like it. Read it by sound and musical sense and carry on. Only if it still makes no sense, say what you heard and ask them to say it again.)" : ""
+        write(["type": "user", "message": ["role": "user", "content": text + note + heard]])
     }
 
     func undo() { send("Undo") }

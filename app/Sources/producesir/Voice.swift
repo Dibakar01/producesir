@@ -7,7 +7,7 @@ import Speech
 
 /// Words the recogniser should expect, so "BPM" does not come back as "be PM".
 /// ponytail: a fixed list. Feed it the song's own track and section names if mishearing those becomes a problem.
-private let musicWords = ["BPM", "lo-fi", "reverb", "delay", "compressor", "limiter", "saturator", "EQ", "hi-hat", "kick", "snare",
+let voiceWords = ["BPM", "lo-fi", "reverb", "delay", "compressor", "limiter", "saturator", "EQ", "hi-hat", "kick", "snare",
                           "bass", "bassline", "chords", "verse", "chorus", "intro", "outro", "bridge", "bars", "metronome", "tempo",
                           "quantize", "A minor", "C major", "G major", "E minor", "D minor", "F major", "undo", "mix", "master",
                           "arrange", "Ableton", "produceSir", "drums", "keys", "pad", "synth", "arpeggio", "swing", "808"]
@@ -81,7 +81,7 @@ final class Voice: NSObject, ObservableObject {
         request.shouldReportPartialResults = true
         request.requiresOnDeviceRecognition = true
         request.addsPunctuation = true
-        request.contextualStrings = musicWords
+        request.contextualStrings = voiceWords
         let input = engine.inputNode
         if var mic = builtInMicrophone(), let unit = input.audioUnit {  // no built-in mic (a desktop Mac): the system input is used
             AudioUnitSetProperty(unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &mic, UInt32(MemoryLayout<AudioDeviceID>.size))
@@ -94,11 +94,11 @@ final class Voice: NSObject, ObservableObject {
         input.removeTap(onBus: 0)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             request.append(buffer)
-            // Loud enough to be a voice: remember when, so a pause between words is not taken for the end.
             guard let samples = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
             var sum: Float = 0
             for i in 0..<Int(buffer.frameLength) { sum += samples[i] * samples[i] }
-            if (sum / Float(buffer.frameLength)).squareRoot() > 0.012 { DispatchQueue.main.async { self?.lastSound = Date() } }
+            let level = (sum / Float(buffer.frameLength)).squareRoot()
+            DispatchQueue.main.async { self?.hear(level) }
         }
         do { engine.prepare(); try engine.start() } catch {
             input.removeTap(onBus: 0)
@@ -108,47 +108,82 @@ final class Voice: NSObject, ObservableObject {
         self.request = request
         heard = ""
         listening = true
+        ending = false
         task = recognizer.recognitionTask(with: request) { [weak self] result, error in
             DispatchQueue.main.async {
                 guard let self, self.listening else { return }
                 if let result {
                     if result.bestTranscription.formattedString != self.heard { self.lastWord = Date() }
                     self.heard = result.bestTranscription.formattedString
-                    if result.isFinal { self.stop(send: true) }
-                } else if error != nil { self.stop(send: true) }
+                    if result.isFinal { self.finish(send: true) }
+                } else if error != nil { self.finish(send: true) }
             }
         }
-        began = Date(); lastWord = began; lastSound = began
+        began = Date(); lastWord = began; lastSound = began; room = 1
         pause?.invalidate()
         pause = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in self?.check() }
     }
 
     private var began = Date(), lastWord = Date(), lastSound = Date()
+    private var room: Float = 1  // how loud the room is when nobody is talking
+    private var ending = false  // the microphone is closed and the recogniser is finishing the sentence
 
-    /// The sentence is over when you have been quiet for a while AND no new words have arrived. Thinking pauses are
-    /// allowed; the recogniser also trails the voice by a moment, so both have to settle before it sends.
+    /// A voice is anything clearly louder than the room. The room level is learned as it goes, so this works on a
+    /// quiet laptop microphone and next to a humming amp alike.
+    private func hear(_ level: Float) {
+        room = level < room ? level : room + (level - room) * 0.002
+        if level > max(room * 3, 0.003) { lastSound = Date() }
+    }
+
+    /// The sentence is over when you have gone quiet and the words have stopped arriving. The words on screen trail
+    /// the voice by a second or more, so quiet is the main signal; the words are only a backstop.
     private func check() {
+        guard !ending else { return }
         let now = Date(), quiet = now.timeIntervalSince(lastSound), noWords = now.timeIntervalSince(lastWord)
+        let heardAVoice = lastSound > began
         if heard.isEmpty {
             if now.timeIntervalSince(began) > 10 { stop(send: false) }  // nothing said at all: give up quietly
-        } else if (quiet > 2.2 && noWords > 1.6) || noWords > 6 {  // the second case: music is playing, so it is never quiet
+        } else if heardAVoice ? (quiet > 1.8 && noWords > 1.2) || noWords > 7 : noWords > 3 {
             stop(send: true)
         }
     }
 
+    /// Close the microphone. With send, the recogniser is first given a moment to finish: what is on screen while
+    /// you talk is a rough early guess, and the complete sentence only arrives once the audio has ended.
     func stop(send: Bool) {
         guard listening else { return }
-        listening = false
         pause?.invalidate()
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()  // the microphone is released here; it is only ever held between the tap and the end of the sentence
         request?.endAudio()
+        guard send, !ending else { finish(send: send); return }
+        ending = true
+        pause = Timer.scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in self?.finish(send: true) }
+    }
+
+    private func finish(send: Bool) {
+        guard listening else { return }
+        pause?.invalidate()
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        listening = false
+        ending = false
         task?.cancel()
         task = nil
         request = nil
-        let text = heard.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = Self.tidy(heard)
         heard = ""
         if send, !text.isEmpty { onDone(text) }
+    }
+
+    /// Names the on-device recogniser reliably gets wrong (measured: "Ableton" comes back as "Able tennis", and the
+    /// vocabulary hints are ignored on-device). Claude is also told the request was spoken, for everything else.
+    static func tidy(_ text: String) -> String {
+        var out = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        for (wrong, right) in [("able tennis", "Ableton"), ("able ton", "Ableton"), ("produce sir", "produceSir"), ("low fi", "lo-fi"), ("basin soft", "bass and soft")] {
+            out = out.replacingOccurrences(of: wrong, with: right, options: .caseInsensitive)
+        }
+        return out
     }
 
     func speak(_ text: String) {
